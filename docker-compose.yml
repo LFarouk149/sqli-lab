@@ -1,0 +1,29 @@
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: sqli_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: sqli_lab
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - sqli_network
+
+  web:
+    build: .
+    container_name: sqli_web
+    ports:
+      - "8080:80"
+    depends_on:
+      - db
+    volumes:
+      - ./public:/var/www/html
+      - ./src:/var/www/src
+    networks:
+      - sqli_network
+
+networks:
+  sqli_network:
+    driver: bridge
