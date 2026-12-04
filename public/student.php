@@ -1,103 +1,53 @@
+﻿<?php
+require_once __DIR__ . '/../src/Database.php';
+$pdo = Database::getConnection();
 
-<?php
+$rawId = $_GET['id'] ?? '';
+$students = [];
+$error = '';
+$searched = isset($_GET['id']) && $rawId !== '';
 
-$pdo = new PDO(
-    "mysql:host=db;dbname=sqli_lab;charset=utf8mb4",
-    "root",
-    "root",
-    [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-    ]
-);
-
-// 1. Validation de l'identifiant reçu
-$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-
-// 2. Vérification de la valeur
-if ($id === false || $id === null || $id < 1) {
-    http_response_code(400);
-    exit('Identifiant invalide');
+if ($searched) {
+    $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+    if ($id === false || $id === null || $id < 1) {
+        http_response_code(400);
+        $error = 'Identifiant invalide : seul un entier positif est accepté.';
+    } else {
+        $stmt = $pdo->prepare('SELECT * FROM students WHERE id = :id');
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+        $students = $stmt->fetchAll();
+    }
 }
-
-// 3. Préparation de la requête SQL
-$stmt = $pdo->prepare(
-    'SELECT * FROM students WHERE id = :id'
-);
-
-// 4. Association du paramètre comme entier
-$stmt->bindValue(':id', $id, PDO::PARAM_INT);
-
-// 5. Exécution de la requête
-$stmt->execute();
-
-// 6. Récupération des résultats
-$students = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
+require_once __DIR__ . '/../src/Layout.php';
+Layout::renderHeader("Activité 03 — SQLi numérique", "Recherche d'un étudiant par identifiant", "sec", "GET ?id=", "student_vuln.php");
 ?>
-
-<!DOCTYPE html>
-<html lang="fr">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Recherche étudiant</title>
-
-    <!-- CSS global -->
-    <link rel="stylesheet" href="css/style.css">
-</head>
-
-<body>
-
-    <header>
-        <h1>SQL Injection Lab</h1>
-        <p>Activité 3 — Correction de la vulnérabilité SQLi</p>
-    </header>
-
-    <main class="container">
-
-        <section class="card">
-
-            <h2>Résultats de la recherche</h2>
-
+<section class="card sec-card">
+        <h2>Recherche d'un étudiant — Version sécurisée</h2>
+        <form method="GET">
+            <label for="id">Identifiant de l'étudiant</label>
+            <input type="text" id="id" name="id" value="<?= htmlspecialchars($rawId) ?>" placeholder="Exemple : 1">
+            <button type="submit">Rechercher</button>
+        </form>
+        <h3>Requête préparée</h3>
+        <pre>SELECT * FROM students WHERE id = :id</pre>
+        <?php if ($error !== ''): ?>
+            <div class="message error"><?= htmlspecialchars($error) ?></div>
+        <?php elseif ($searched): ?>
             <?php if (count($students) > 0): ?>
-
                 <?php foreach ($students as $student): ?>
-
                     <div class="student-result">
-                        <h3>
-                            <?= htmlspecialchars($student['name']) ?>
-                        </h3>
-
-                        <p>
-                            <strong>Email :</strong>
-                            <?= htmlspecialchars($student['email']) ?>
-                        </p>
-
-                        <p>
-                            <strong>Département :</strong>
-                            <?= htmlspecialchars($student['department']) ?>
-                        </p>
+                        <h3><?= htmlspecialchars($student['name']) ?></h3>
+                        <p><strong>Email :</strong> <?= htmlspecialchars($student['email']) ?></p>
+                        <p><strong>Département :</strong> <?= htmlspecialchars($student['department']) ?></p>
                     </div>
-
                 <?php endforeach; ?>
-
             <?php else: ?>
-
                 <p class="message">Aucun étudiant trouvé.</p>
-
             <?php endif; ?>
+        <?php endif; ?>
+        <div class="message success">
+            <strong>Correction appliquée :</strong> Validation stricte avec <code>FILTER_VALIDATE_INT</code> suivie d'une requête préparée PDO (<code>bindValue</code>).
+        </div>
+        <?php Layout::renderFooter(false); ?>
 
-            <a href="index.php">← Retour à l'accueil</a>
-
-        </section>
-
-    </main>
-
-    <footer>
-        SQL Injection Lab — Environnement pédagogique local
-    </footer>
-
-</body>
-</html>

@@ -1,75 +1,53 @@
-
-<?php
-$pdo = new PDO(
-    "mysql:host=db;dbname=sqli_lab;charset=utf8mb4",
-    "root",
-    "root",
-    [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-    ]
-);
+﻿<?php
+require_once __DIR__ . '/../src/Database.php';
+$pdo = Database::getConnection();
 
 $message = '';
-$messageClass = 'message';
+$messageClass = 'message';$sql = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $username = $_POST['username'] ?? '';
-    $password = $_POST['password'] ?? '';
+    $username =$_POST['username'] ?? '';
+    $password =$_POST['password'] ?? '';
 
-    // Requête volontairement vulnérable pour le TP
-    $sql = "SELECT id, username FROM users WHERE username = '$username' AND password = '$password'";
+    try {
+        $sql = "SELECT id, username FROM users WHERE username = '$username' AND password = '$password'";
+        $user = $pdo->query($sql)->fetch();
 
-    $user = $pdo->query($sql)->fetch();
-
-    if ($user) {
-        $message = "Connexion réussie : " . htmlspecialchars($user['username']);
-        $messageClass = 'message success';
-    } else {
-        $message = "Identifiants incorrects";
-        $messageClass = 'message error';
+        if ($user) {$message = "Connexion réussie : " . htmlspecialchars($user['username']);$messageClass = 'message success';
+        } else {
+            $message = "Identifiants incorrects";
+            $messageClass = 'message error';
+        }
+    } catch (PDOException $e) {$message = "Erreur SQL : " . htmlspecialchars($e->getMessage());$messageClass = 'message error';
     }
 }
+require_once __DIR__ . '/../src/Layout.php';
+Layout::renderHeader("Activité 04 — Authentification", "Contournement de formulaire de connexion", "vuln", "POST username, password", "login_secure.php");
 ?>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activité 4 - Login vulnérable</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-<header>
-    <h1>SQL Injection Lab</h1>
-    <p>Partie II — Activité 4 : Contournement d'authentification</p>
-</header>
-
-<main class="container">
-    <section class="card">
+<section class="card vuln-card">
         <h2>Connexion — Version vulnérable</h2>
-
+        <button class="hint-button" type="button"
+                data-hint-title="Indice — Contournement Login"
+                data-hint="Fermez la quote et commentez la vérification du mot de passe (attention à l'espace final après --) : ' OR '1'='1' -- ">
+            Indice
+        </button>
         <form method="POST">
             <label for="username">Nom d'utilisateur</label>
-            <input type="text" id="username" name="username" required>
-
+            <input type="text" id="username" name="username" required placeholder="admin ou ' OR '1'='1' -- ">
             <label for="password">Mot de passe</label>
             <input type="password" id="password" name="password" required>
-
             <button type="submit">Se connecter</button>
         </form>
-
-        <?php if ($message !== ''): ?>
-            <div class="<?= $messageClass ?>">
-                <?= $message ?>
-            </div>
+        <?php if ($sql !== ''): ?>
+            <h3>Requête SQL exécutée</h3>
+            <pre><?= htmlspecialchars($sql) ?></pre>
         <?php endif; ?>
+        <?php if ($message !== ''): ?>
+            <div class="<?= $messageClass ?>"><?= $message ?></div>
+        <?php endif; ?>
+        <div class="message">
+            <strong>Pourquoi c'est vulnérable :</strong> Le commentaire SQL <code>-- </code> neutralise la condition <code>AND password = ...</code>, et <code>OR '1'='1'</code> rend la clause <code>WHERE</code> toujours vraie.
+        </div>
+        <?php Layout::renderFooter(true); ?>
 
-        <a class="back-link" href="index.php">← Retour à l'accueil</a>
-    </section>
-</main>
 
-<footer>SQL Injection Lab — Environnement pédagogique local</footer>
-</body>
-</html>

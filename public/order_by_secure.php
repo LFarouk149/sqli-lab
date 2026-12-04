@@ -1,86 +1,41 @@
+﻿<?php
+require_once __DIR__ . '/../src/Database.php';
+$pdo = Database::getConnection();
 
-<?php
-$pdo = new PDO(
-    "mysql:host=db;dbname=sqli_lab;charset=utf8mb4",
-    "root",
-    "root",
-    [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-    ]
-);
-
-// Liste blanche des colonnes autorisées
-$allowed = [
-    'name' => 'name',
-    'price' => 'price',
-    'id' => 'id'
-];
-
+$allowed = ['name' => 'name', 'price' => 'price', 'id' => 'id'];
 $sort = $_GET['sort'] ?? 'name';
-$direction = $_GET['direction'] ?? 'ASC';
+$direction = strtoupper($_GET['direction'] ?? 'ASC');
 
-// Vérification du choix de colonne
 $column = $allowed[$sort] ?? 'name';
-
-// Vérification du sens de tri
-$direction = strtoupper($direction);
 if (!in_array($direction, ['ASC', 'DESC'], true)) {
     $direction = 'ASC';
 }
 
-// Les identifiants SQL proviennent exclusivement de la liste blanche
 $sql = "SELECT id, name, price FROM products ORDER BY $column $direction";
-
 $products = $pdo->query($sql)->fetchAll();
+require_once __DIR__ . '/../src/Layout.php';
+Layout::renderHeader("Activité 09 — Injection ORDER BY", "Tri sécurisé par liste blanche", "sec", "GET ?sort=&direction=", "order_by_vuln.php");
 ?>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activité 9 - ORDER BY sécurisé</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
-<header>
-    <h1>SQL Injection Lab</h1>
-    <p>Partie III — Activité 9 : Injection dans ORDER BY</p>
-</header>
-
-<main class="container">
-    <section class="card">
+<section class="card sec-card">
         <h2>Tri des produits — Version sécurisée</h2>
-
         <form method="GET">
             <label for="sort">Colonne de tri</label>
             <select name="sort" id="sort">
-                <option value="name" <?= $sort === 'name' ? 'selected' : '' ?>>Nom</option>
-                <option value="price" <?= $sort === 'price' ? 'selected' : '' ?>>Prix</option>
-                <option value="id" <?= $sort === 'id' ? 'selected' : '' ?>>Identifiant</option>
+                <option value="name" <?= $column === 'name' ? 'selected' : '' ?>>Nom</option>
+                <option value="price" <?= $column === 'price' ? 'selected' : '' ?>>Prix</option>
+                <option value="id" <?= $column === 'id' ? 'selected' : '' ?>>Identifiant</option>
             </select>
-
             <label for="direction">Sens du tri</label>
             <select name="direction" id="direction">
                 <option value="ASC" <?= $direction === 'ASC' ? 'selected' : '' ?>>Croissant</option>
                 <option value="DESC" <?= $direction === 'DESC' ? 'selected' : '' ?>>Décroissant</option>
             </select>
-
             <button type="submit">Trier</button>
         </form>
-
-        <h3>Produits</h3>
-
+        <h3>Requête SQL construite via liste blanche</h3>
+        <pre><?= htmlspecialchars($sql) ?></pre>
         <table>
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Produit</th>
-                    <th>Prix</th>
-                </tr>
-            </thead>
+            <thead><tr><th>ID</th><th>Produit</th><th>Prix</th></tr></thead>
             <tbody>
                 <?php foreach ($products as $product): ?>
                     <tr>
@@ -91,12 +46,8 @@ $products = $pdo->query($sql)->fetchAll();
                 <?php endforeach; ?>
             </tbody>
         </table>
+        <div class="message success">
+            <strong>Correction appliquée :</strong> Utilisation d'une <strong>liste blanche stricte</strong> (<code>$allowed</code> pour les colonnes et <code>in_array(..., ['ASC', 'DESC'], true)</code> pour la direction). Toute valeur non reconnue bascule sur <code>name ASC</code>.
+        </div>
+        <?php Layout::renderFooter(false); ?>
 
-        <a class="back-link" href="index.php">← Retour à l'accueil</a>
-    </section>
-</main>
-
-<footer>SQL Injection Lab — Environnement pédagogique local</footer>
-
-</body>
-</html>

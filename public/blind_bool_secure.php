@@ -1,59 +1,27 @@
-
-<?php
-$pdo = new PDO(
-    "mysql:host=db;dbname=sqli_lab;charset=utf8mb4",
-    "root",
-    "root",
-    [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-    ]
-);
+﻿<?php
+require_once __DIR__ . '/../src/Database.php';
+$pdo = Database::getConnection();
 
 $name = $_GET['name'] ?? '';
 $found = null;
 
 if (isset($_GET['name'])) {
-    $stmt = $pdo->prepare(
-        "SELECT id FROM products WHERE name = :name"
-    );
-
+    $stmt = $pdo->prepare("SELECT id FROM products WHERE name = :name");
     $stmt->execute(['name' => $name]);
     $found = (bool) $stmt->fetch();
 }
+require_once __DIR__ . '/../src/Layout.php';
+Layout::renderHeader("Activité 07 — Blind Booléenne", "Vérification d'existence d'un produit", "sec", "GET ?name=", "blind_bool_vuln.php");
 ?>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activité 7 - Blind SQLi sécurisée</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
-<header>
-    <h1>SQL Injection Lab</h1>
-    <p>Partie III — Activité 7 : Blind SQLi booléenne</p>
-</header>
-
-<main class="container">
-    <section class="card">
+<section class="card sec-card">
         <h2>Recherche — Version sécurisée</h2>
-
         <form method="GET">
             <label for="name">Nom du produit</label>
-            <input
-                type="text"
-                id="name"
-                name="name"
-                value="<?= htmlspecialchars($name) ?>"
-                placeholder="Exemple : Clavier"
-            >
+            <input type="text" id="name" name="name" value="<?= htmlspecialchars($name) ?>" placeholder="Exemple : Clavier">
             <button type="submit">Rechercher</button>
         </form>
-
+        <h3>Requête préparée</h3>
+        <pre>SELECT id FROM products WHERE name = :name</pre>
         <?php if ($found !== null): ?>
             <?php if ($found): ?>
                 <div class="message success">Produit trouvé.</div>
@@ -61,12 +29,8 @@ if (isset($_GET['name'])) {
                 <div class="message error">Produit introuvable.</div>
             <?php endif; ?>
         <?php endif; ?>
+        <div class="message success">
+            <strong>Correction appliquée :</strong> L'entrée est liée comme chaîne littérale via <code>:name</code> ; toute condition booléenne injectée est recherchée littéralement et retourne toujours faux.
+        </div>
+        <?php Layout::renderFooter(false); ?>
 
-        <a class="back-link" href="index.php">← Retour à l'accueil</a>
-    </section>
-</main>
-
-<footer>SQL Injection Lab — Environnement pédagogique local</footer>
-
-</body>
-</html>

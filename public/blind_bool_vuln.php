@@ -1,58 +1,39 @@
-
-<?php
-$pdo = new PDO(
-    "mysql:host=db;dbname=sqli_lab;charset=utf8mb4",
-    "root",
-    "root",
-    [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-    ]
-);
+﻿<?php
+require_once __DIR__ . '/../src/Database.php';
+$pdo = Database::getConnection();
 
 $name = $_GET['name'] ?? '';
 $found = null;
+$sql = '';
 
 if (isset($_GET['name'])) {
-    // Requête volontairement vulnérable pour le TP
-    $sql = "SELECT id FROM products WHERE name = '$name'";
-    $result = $pdo->query($sql)->fetch();
-
-    $found = (bool) $result;
+    try {
+        $sql = "SELECT id FROM products WHERE name = '$name'";
+        $result = $pdo->query($sql)->fetch();
+        $found = (bool) $result;
+    } catch (PDOException $e) {
+        $found = false;
+    }
 }
+require_once __DIR__ . '/../src/Layout.php';
+Layout::renderHeader("Activité 07 — Blind Booléenne", "Vérification d'existence d'un produit", "vuln", "GET ?name=", "blind_bool_secure.php");
 ?>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activité 7 - Blind SQLi booléenne</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
-<header>
-    <h1>SQL Injection Lab</h1>
-    <p>Partie III — Activité 7 : Blind SQLi booléenne</p>
-</header>
-
-<main class="container">
-    <section class="card">
+<section class="card vuln-card">
         <h2>Recherche — Version vulnérable</h2>
-
+        <button class="hint-button" type="button"
+                data-hint-title="Indice — Blind Booléenne"
+                data-hint="Comparez la réponse entre une condition vraie : Clavier' AND 1=1 --  (Produit trouvé) et une condition fausse : Clavier' AND 1=2 --  (Produit introuvable).">
+            Indice
+        </button>
         <form method="GET">
             <label for="name">Nom du produit</label>
-            <input
-                type="text"
-                id="name"
-                name="name"
-                value="<?= htmlspecialchars($name) ?>"
-                placeholder="Exemple : Clavier"
-            >
+            <input type="text" id="name" name="name" value="<?= htmlspecialchars($name) ?>" placeholder="Exemple : Clavier">
             <button type="submit">Rechercher</button>
         </form>
-
+        <?php if ($sql !== ''): ?>
+            <h3>Requête SQL exécutée</h3>
+            <pre><?= htmlspecialchars($sql) ?></pre>
+        <?php endif; ?>
         <?php if ($found !== null): ?>
             <?php if ($found): ?>
                 <div class="message success">Produit trouvé.</div>
@@ -60,13 +41,9 @@ if (isset($_GET['name'])) {
                 <div class="message error">Produit introuvable.</div>
             <?php endif; ?>
         <?php endif; ?>
+        <div class="message">
+            <strong>Pourquoi c'est vulnérable :</strong> Même sans afficher de données ni d'erreurs, la différence binaire (trouvé / introuvable) permet d'inférer des données caractère par caractère (ex: <code>SUBSTRING</code>).
+        </div>
+        <?php Layout::renderFooter(true); ?>
 
-        <a class="back-link" href="index.php">← Retour à l'accueil</a>
-    </section>
-    
-</main>
 
-<footer>SQL Injection Lab — Environnement pédagogique local</footer>
-
-</body>
-</html>

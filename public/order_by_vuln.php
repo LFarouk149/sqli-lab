@@ -1,83 +1,40 @@
-
-<?php
-$pdo = new PDO(
-    "mysql:host=db;dbname=sqli_lab;charset=utf8mb4",
-    "root",
-    "root",
-    [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC
-    ]
-);
+﻿<?php
+require_once __DIR__ . '/../src/Database.php';
+$pdo = Database::getConnection();
 
 $sort = $_GET['sort'] ?? 'name';
-
 $error = '';
 $products = [];
+$sql = "SELECT id, name, price FROM products ORDER BY $sort";
 
 try {
-    // Requête volontairement vulnérable pour le TP
-    $sql = "SELECT id, name, price FROM products ORDER BY $sort";
     $products = $pdo->query($sql)->fetchAll();
 } catch (PDOException $e) {
     $error = $e->getMessage();
 }
+require_once __DIR__ . '/../src/Layout.php';
+Layout::renderHeader("Activité 09 — Injection ORDER BY", "Tri dynamique de la liste des produits", "vuln", "GET ?sort=", "order_by_secure.php");
 ?>
-
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Activité 9 - ORDER BY vulnérable</title>
-    <link rel="stylesheet" href="css/style.css">
-</head>
-<body>
-
-<header>
-    <h1>SQL Injection Lab</h1>
-    <p>Partie III — Activité 9 : Injection dans ORDER BY</p>
-</header>
-
-<main class="container">
-    <section class="card">
+<section class="card vuln-card">
         <h2>Tri des produits — Version vulnérable</h2>
-
+        <button class="hint-button" type="button"
+                data-hint-title="Indice — Injection ORDER BY"
+                data-hint="PDO ne peut pas lier un nom de colonne. Essayez un tri conditionnel ou temporel : (SELECT CASE WHEN (1=1) THEN price ELSE name END) ou IF(1=1, SLEEP(1), name)">
+            Indice
+        </button>
         <form method="GET">
-            <label for="sort">Colonne de tri</label>
-            <select name="sort" id="sort">
-                <option value="name" <?= $sort === 'name' ? 'selected' : '' ?>>Nom</option>
-                <option value="price" <?= $sort === 'price' ? 'selected' : '' ?>>Prix</option>
-                <option value="id" <?= $sort === 'id' ? 'selected' : '' ?>>Identifiant</option>
-            </select>
-
-            <label for="custom_sort">Ou saisir une expression de tri pour le TP</label>
-            <input
-                type="text"
-                id="custom_sort"
-                name="sort"
-                value="<?= htmlspecialchars($sort) ?>"
-            >
-
+            <label for="sort">Expression de tri (colonne ou payload SQL)</label>
+            <input type="text" id="sort" name="sort" value="<?= htmlspecialchars($sort) ?>" placeholder="name, price, id...">
             <button type="submit">Trier</button>
         </form>
-
+        <h3>Requête SQL exécutée</h3>
+        <pre><?= htmlspecialchars($sql) ?></pre>
         <?php if ($error !== ''): ?>
-            <div class="message error">
-                Erreur SQL :
-                <pre><?= htmlspecialchars($error) ?></pre>
-            </div>
+            <div class="message error">Erreur SQL :<pre><?= htmlspecialchars($error) ?></pre></div>
         <?php endif; ?>
-
         <?php if (count($products) > 0): ?>
             <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Produit</th>
-                        <th>Prix</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>ID</th><th>Produit</th><th>Prix</th></tr></thead>
                 <tbody>
                     <?php foreach ($products as $product): ?>
                         <tr>
@@ -89,12 +46,9 @@ try {
                 </tbody>
             </table>
         <?php endif; ?>
+        <div class="message">
+            <strong>Pourquoi c'est vulnérable :</strong> Les identifiants SQL (noms de colonnes, <code>ASC</code>/<code>DESC</code>) font partie de la structure de la requête et ne peuvent pas être protégés par des marqueurs PDO <code>:param</code>.
+        </div>
+        <?php Layout::renderFooter(true); ?>
 
-        <a class="back-link" href="index.php">← Retour à l'accueil</a>
-    </section>
-</main>
 
-<footer>SQL Injection Lab — Environnement pédagogique local</footer>
-
-</body>
-</html>
