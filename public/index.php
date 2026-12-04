@@ -63,8 +63,43 @@ $parts = [
                 ]
             ]
         ]
+    ],
+    [
+    'title' => 'Partie III',
+    'subtitle' => 'Techniques avancées et protections',
+    'activities' => [
+        [
+            'number' => '07',
+            'title' => 'Blind SQLi booléenne',
+            'description' => 'Étude des réponses conditionnelles.',
+            'pages' => [
+                ['name' => 'Version vulnérable', 'file' => 'blind_bool_vuln.php'],
+                ['name' => 'Version sécurisée', 'file' => 'blind_bool_secure.php']
+            ]
+        ],
+        [
+            'number' => '08',
+            'title' => 'Blind SQLi temporelle',
+            'description' => 'Étude des délais de réponse SQL.',
+            'pages' => [
+                ['name' => 'Version vulnérable', 'file' => 'blind_time_vuln.php'],
+                ['name' => 'Version sécurisée', 'file' => 'blind_time_secure.php']
+            ]
+        ],
+        [
+            'number' => '09',
+            'title' => 'Injection dans ORDER BY',
+            'description' => 'Sécurisation du choix de tri avec une liste blanche.',
+            'pages' => [
+                ['name' => 'Version vulnérable', 'file' => 'order_by_vuln.php'],
+                ['name' => 'Version sécurisée', 'file' => 'order_by_secure.php']
+            ]
+        ]
     ]
-];
+],];
+
+
+
 ?>
 
 <!DOCTYPE html>
