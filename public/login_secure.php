@@ -53,8 +53,29 @@ Layout::renderHeader("Activité 04 — Authentification", "Authentification séc
         <?php if ($message !== ''): ?>
             <div class="<?= $messageClass ?>"><?= $message ?></div>
         <?php endif; ?>
-        <div class="message success">
-            <strong>Correction appliquée :</strong> Requête préparée PDO pour isoler le nom d'utilisateur, combinée au hachage <code>password_hash()</code> et vérification via <code>password_verify()</code>.
+        <?php
+        $explainItems = json_encode([
+            [
+                'title' => '1) Isolation du nom d’utilisateur par requête préparée',
+                'code' => "\$stmt = \$pdo->prepare(\"SELECT id, username, password FROM users_secure WHERE username = :username\");\n\$stmt->execute(['username' => \$username]);",
+                'detail' => "• On remplace la concaténation '\$username' dans \$pdo->query() par un paramètre nommé :username.\n• Si l'utilisateur saisit « ' OR '1'='1' -- - » ou « admin' # », MySQL cherche littéralement un compte portant ce nom exact et ne l'interprète plus comme du SQL."
+            ],
+            [
+                'title' => '2) Hachage des mots de passe et vérification en PHP',
+                'code' => "password_hash(\$p, PASSWORD_DEFAULT)\nif (\$user && password_verify(\$password, \$user['password'])) { ... }",
+                'detail' => "• Les mots de passe ne sont plus comparés en clair dans le SQL (AND password = '\$password') et ne sont plus stockés en clair (table dédiée users_secure).\n• La vérification se fait en PHP avec password_verify() contre le hash bcrypt."
+            ],
+        ], JSON_UNESCAPED_UNICODE);
+        ?>
+        <div class="explain-actions">
+            <button class="explain-button sec" type="button"
+                    data-explain-mode="sec"
+                    data-explain-title="Explication — Authentification sécurisée"
+                    data-explain-heading="Ce qui a été résolu et modifié"
+                    data-explain-summary="Problème résolu :&#10;Le contournement d'authentification par fermeture de quote et commentaire (-- - / #) est totalement neutralisé, et les mots de passe ne sont plus stockés ni comparés en clair.&#10;&#10;Modifications appliquées dans login_secure.php :&#10;Requête préparée sur username uniquement + stockage haché dans users_secure + vérification via password_verify()."
+                    data-explain-items="<?= htmlspecialchars($explainItems, ENT_QUOTES, 'UTF-8') ?>">
+                Explication
+            </button>
         </div>
-        <?php Layout::renderFooter(false); ?>
+        <?php Layout::renderFooter(true); ?>
 

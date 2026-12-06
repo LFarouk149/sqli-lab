@@ -11,6 +11,7 @@ class Layout {
             ['label' => '07. Blind Bool', 'file' => 'blind_bool_vuln.php'],
             ['label' => '08. Blind Time', 'file' => 'blind_time_vuln.php'],
             ['label' => '09. ORDER BY', 'file' => 'order_by_vuln.php'],
+            ['label' => '10. Réponses', 'file' => 'reponses.php'],
         ];
 
         $heroClass = $mode === 'vuln' ? 'hero-bar mode-vuln' : ($mode === 'sec' ? 'hero-bar mode-sec' : 'hero-bar');
@@ -22,12 +23,12 @@ class Layout {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="SUEgRG9uZQ==">
     <title><?= htmlspecialchars($title) ?> | sqli-lab</title>
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
 <header class="navbar">
     <div class="navbar-inner">
-        <a class="brand" href="index.php">sqli-lab <span class="brand-sub">USTO-MB // CYBER-RANGE</span></a>
+        <a class="brand" href="index.php">sqli-lab</a>
         <nav class="nav-links">
             <?php foreach ($quickLinks as $link): ?>
                 <a class="<?= $current === $link['file'] ? 'active' : '' ?>" href="<?= htmlspecialchars($link['file']) ?>">
@@ -70,10 +71,9 @@ class Layout {
     public static function renderFooter(bool $withHints = false): void {
         ?>
 </main>
-<footer>sqli-lab // Environnement local isolé (127.0.0.1:8080) // USTO-MB</footer>
 <script src="js/transitions.js"></script>
 <?php if ($withHints): ?>
-    <script src="js/hints.js"></script>
+    <script src="js/hints.js?v=3"></script>
 <?php endif; ?>
 </body>
 </html>

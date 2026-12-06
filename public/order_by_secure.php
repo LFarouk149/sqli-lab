@@ -46,8 +46,29 @@ Layout::renderHeader("Activité 09 — Injection ORDER BY", "Tri sécurisé par 
                 <?php endforeach; ?>
             </tbody>
         </table>
-        <div class="message success">
-            <strong>Correction appliquée :</strong> Utilisation d'une <strong>liste blanche stricte</strong> (<code>$allowed</code> pour les colonnes et <code>in_array(..., ['ASC', 'DESC'], true)</code> pour la direction). Toute valeur non reconnue bascule sur <code>name ASC</code>.
+        <?php
+        $explainItems = json_encode([
+            [
+                'title' => '1) Liste blanche stricte des colonnes',
+                'code' => "\$allowed = ['name' => 'name', 'price' => 'price', 'id' => 'id'];\n\$column = \$allowed[\$sort] ?? 'name';",
+                'detail' => "• PDO ne permet pas de paramétrer un nom de colonne (:col) dans ORDER BY.\n• On associe donc l'entrée utilisateur à un tableau fermé de colonnes autorisées (\$allowed). Toute expression comme « (SELECT CASE ...) » ou « IF(1=1, SLEEP(1), name) » n'existe pas comme clé et retombe sur 'name'."
+            ],
+            [
+                'title' => '2) Liste blanche stricte de la direction (ASC / DESC)',
+                'code' => "\$direction = strtoupper(\$_GET['direction'] ?? 'ASC');\nif (!in_array(\$direction, ['ASC', 'DESC'], true)) {\n    \$direction = 'ASC';\n}",
+                'detail' => "• La comparaison stricte in_array(..., true) garantit que seule 'ASC' ou 'DESC' peut être insérée après le nom de colonne.\n• Ainsi, la requête finale n'utilise jamais directement la chaîne saisie par l'utilisateur."
+            ],
+        ], JSON_UNESCAPED_UNICODE);
+        ?>
+        <div class="explain-actions">
+            <button class="explain-button sec" type="button"
+                    data-explain-mode="sec"
+                    data-explain-title="Explication — Protection ORDER BY"
+                    data-explain-heading="Ce qui a été résolu et modifié"
+                    data-explain-summary="Problème résolu :&#10;Les injections d'expressions CASE ou SLEEP dans la clause ORDER BY sont totalement impossibles.&#10;&#10;Modifications appliquées dans order_by_secure.php :&#10;Mise en place d'une double liste blanche stricte (mapping \$allowed pour la colonne + in_array strict pour ASC/DESC) avec repli sécurisé sur name ASC."
+                    data-explain-items="<?= htmlspecialchars($explainItems, ENT_QUOTES, 'UTF-8') ?>">
+                Explication
+            </button>
         </div>
-        <?php Layout::renderFooter(false); ?>
+        <?php Layout::renderFooter(true); ?>
 

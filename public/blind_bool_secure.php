@@ -29,8 +29,29 @@ Layout::renderHeader("Activité 07 — Blind Booléenne", "Vérification d'exist
                 <div class="message error">Produit introuvable.</div>
             <?php endif; ?>
         <?php endif; ?>
-        <div class="message success">
-            <strong>Correction appliquée :</strong> L'entrée est liée comme chaîne littérale via <code>:name</code> ; toute condition booléenne injectée est recherchée littéralement et retourne toujours faux.
+        <?php
+        $explainItems = json_encode([
+            [
+                'title' => '1) Paramétrage de la recherche par nom',
+                'code' => "\$stmt = \$pdo->prepare(\"SELECT id FROM products WHERE name = :name\");\n\$stmt->execute(['name' => \$name]);",
+                'detail' => "• Dans la version vulnérable, « Clavier' AND 1=1 -- - » renvoyait Vrai et « Clavier' AND 1=2 -- - » renvoyait Faux.\n• Avec :name, MySQL cherche un produit dont le nom littéral est « Clavier' AND 1=1 -- - » : les deux requêtes retournent « Produit introuvable. »."
+            ],
+            [
+                'title' => '2) Neutralisation de l’oracle booléen',
+                'code' => "WHERE name = :name",
+                'detail' => "• Aucune sous-requête (SUBSTRING, SELECT FROM users) ne peut être injectée dans la clause WHERE.\n• L'attaquant ne peut plus obtenir de réponse oui/non sur le contenu d'autres tables."
+            ],
+        ], JSON_UNESCAPED_UNICODE);
+        ?>
+        <div class="explain-actions">
+            <button class="explain-button sec" type="button"
+                    data-explain-mode="sec"
+                    data-explain-title="Explication — Protection Blind Booléenne"
+                    data-explain-heading="Ce qui a été résolu et modifié"
+                    data-explain-summary="Problème résolu :&#10;L'inférence de données par différence binaire (trouvé / introuvable) est impossible car aucune condition logique injectée n'est évaluée par MySQL.&#10;&#10;Modifications appliquées dans blind_bool_secure.php :&#10;Remplacement de \$pdo->query(\"SELECT ... WHERE name = '\$name'\") par une requête préparée PDO avec marqueur :name."
+                    data-explain-items="<?= htmlspecialchars($explainItems, ENT_QUOTES, 'UTF-8') ?>">
+                Explication
+            </button>
         </div>
-        <?php Layout::renderFooter(false); ?>
+        <?php Layout::renderFooter(true); ?>
 

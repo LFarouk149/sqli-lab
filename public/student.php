@@ -46,8 +46,29 @@ Layout::renderHeader("Activité 03 — SQLi numérique", "Recherche d'un étudia
                 <p class="message">Aucun étudiant trouvé.</p>
             <?php endif; ?>
         <?php endif; ?>
-        <div class="message success">
-            <strong>Correction appliquée :</strong> Validation stricte avec <code>FILTER_VALIDATE_INT</code> suivie d'une requête préparée PDO (<code>bindValue</code>).
+        <?php
+        $explainItems = json_encode([
+            [
+                'title' => '1) Validation stricte côté PHP',
+                'code' => "\$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);\nif (\$id === false || \$id === null || \$id < 1) { http_response_code(400); ... }",
+                'detail' => "• Avant même d'interroger MySQL, on vérifie que ?id= est bien un entier positif.\n• Des entrées comme « 1 OR 1=1 » ou « -1 UNION SELECT ... » sont immédiatement rejetées avec un code HTTP 400."
+            ],
+            [
+                'title' => '2) Requête préparée PDO typée',
+                'code' => "\$stmt = \$pdo->prepare('SELECT * FROM students WHERE id = :id');\n\$stmt->bindValue(':id', \$id, PDO::PARAM_INT);\n\$stmt->execute();",
+                'detail' => "• On remplace \$pdo->query(\"SELECT ... WHERE id = \$id\") par prepare() + bindValue(..., PDO::PARAM_INT).\n• Le plan SQL est compilé séparément du paramètre :id : aucune donnée utilisateur ne peut devenir du code SQL."
+            ],
+        ], JSON_UNESCAPED_UNICODE);
+        ?>
+        <div class="explain-actions">
+            <button class="explain-button sec" type="button"
+                    data-explain-mode="sec"
+                    data-explain-title="Explication — Correction SQLi numérique"
+                    data-explain-heading="Ce qui a été résolu et modifié"
+                    data-explain-summary="Problème résolu :&#10;L'injection numérique (OR 1=1, UNION SELECT) dans la clause WHERE n'est plus possible.&#10;&#10;Modifications appliquées dans student.php :&#10;Suppression de la concaténation directe dans $pdo->query(), remplacée par une validation entière stricte suivie d'une requête préparée PDO."
+                    data-explain-items="<?= htmlspecialchars($explainItems, ENT_QUOTES, 'UTF-8') ?>">
+                Explication
+            </button>
         </div>
-        <?php Layout::renderFooter(false); ?>
+        <?php Layout::renderFooter(true); ?>
 

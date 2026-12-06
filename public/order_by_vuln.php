@@ -17,9 +17,35 @@ Layout::renderHeader("Activité 09 — Injection ORDER BY", "Tri dynamique de la
 ?>
 <section class="card vuln-card">
         <h2>Tri des produits — Version vulnérable</h2>
+        <?php
+        $hintPayloads = json_encode([
+            ['label' => 'Condition vraie → trie les produits par prix (Souris en 1er)', 'value' => '(SELECT CASE WHEN (1=1) THEN price ELSE name END)'],
+            ['label' => 'Condition fausse → trie les produits par nom (Clavier en 1er)', 'value' => '(SELECT CASE WHEN (1=2) THEN price ELSE name END)'],
+            ['label' => 'Injection temporelle dans ORDER BY (délai ~3s)', 'value' => 'IF(1=1, SLEEP(1), name)'],
+        ], JSON_UNESCAPED_UNICODE);
+        $explainItems = json_encode([
+            [
+                'title' => '1) Tri conditionnel — Condition VRAIE',
+                'code' => '(SELECT CASE WHEN (1=1) THEN price ELSE name END)',
+                'detail' => "• Requête générée : SELECT id, name, price FROM products ORDER BY (SELECT CASE WHEN (1=1) THEN price ELSE name END)\n• Comme 1=1 est vrai, CASE renvoie la colonne price : les produits sont triés par prix croissant (Souris 1200, Clavier 2500, Ecran 35000)."
+            ],
+            [
+                'title' => '2) Tri conditionnel — Condition FAUSSE',
+                'code' => '(SELECT CASE WHEN (1=2) THEN price ELSE name END)',
+                'detail' => "• Comme 1=2 est faux, CASE bascule sur ELSE name : les produits sont triés alphabétiquement (Clavier, Ecran, Souris).\n• En remplaçant 1=1 par une sous-requête sur users, l'ordre d'affichage révèle une information booléenne."
+            ],
+            [
+                'title' => '3) Injection temporelle dans ORDER BY',
+                'code' => 'IF(1=1, SLEEP(1), name)',
+                'detail' => "• MySQL évalue l'expression de tri pour chacune des 3 lignes de products.\n• Quand la condition est vraie, SLEEP(1) s'exécute sur chaque ligne (~3 secondes au total), permettant une Blind SQLi temporelle même sans clause WHERE."
+            ],
+        ], JSON_UNESCAPED_UNICODE);
+        ?>
         <button class="hint-button" type="button"
                 data-hint-title="Indice — Injection ORDER BY"
-                data-hint="PDO ne peut pas lier un nom de colonne. Essayez un tri conditionnel ou temporel : (SELECT CASE WHEN (1=1) THEN price ELSE name END) ou IF(1=1, SLEEP(1), name)">
+                data-hint-target="#sort"
+                data-hint="PDO ne peut pas lier un nom de colonne. Essayez : (SELECT CASE WHEN (1=1) THEN price ELSE name END) ou IF(1=1, SLEEP(1), name)"
+                data-hint-payloads="<?= htmlspecialchars($hintPayloads, ENT_QUOTES, 'UTF-8') ?>">
             Indice
         </button>
         <form method="GET">
@@ -46,8 +72,14 @@ Layout::renderHeader("Activité 09 — Injection ORDER BY", "Tri dynamique de la
                 </tbody>
             </table>
         <?php endif; ?>
-        <div class="message">
-            <strong>Pourquoi c'est vulnérable :</strong> Les identifiants SQL (noms de colonnes, <code>ASC</code>/<code>DESC</code>) font partie de la structure de la requête et ne peuvent pas être protégés par des marqueurs PDO <code>:param</code>.
+        <div class="explain-actions">
+            <button class="explain-button" type="button"
+                    data-explain-title="Explication — Injection ORDER BY"
+                    data-explain-heading="Analyse de la faille et des payloads"
+                    data-explain-summary="Pourquoi c'est vulnérable :&#10;$sort est injecté directement après ORDER BY :&#10;SELECT id, name, price FROM products ORDER BY $sort&#10;Contrairement aux valeurs littérales dans WHERE, les identifiants SQL (noms de colonnes, ASC/DESC) ne peuvent pas être liés avec un marqueur PDO (:param). Sans liste blanche, toute expression SQL (CASE, IF, SLEEP) est évaluée."
+                    data-explain-items="<?= htmlspecialchars($explainItems, ENT_QUOTES, 'UTF-8') ?>">
+                Explication
+            </button>
         </div>
         <?php Layout::renderFooter(true); ?>
 

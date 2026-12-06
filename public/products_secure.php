@@ -39,8 +39,29 @@ Layout::renderHeader("Activité 05 — Injection UNION", "Filtrage des produits 
                 <p class="message">Aucun produit trouvé.</p>
             <?php endif; ?>
         <?php endif; ?>
-        <div class="message success">
-            <strong>Correction appliquée :</strong> Validation entière stricte (<code>FILTER_VALIDATE_INT</code>) + paramètre typé <code>PDO::PARAM_INT</code> empêchant toute injection de mot-clé <code>UNION</code>.
+        <?php
+        $explainItems = json_encode([
+            [
+                'title' => '1) Validation entière stricte avant la requête',
+                'code' => "\$category = filter_input(INPUT_GET, 'category_id', FILTER_VALIDATE_INT);\n\$valid = !\$hasInput || (\$category !== false && \$category !== null && \$category >= 1);",
+                'detail' => "• Toute tentative contenant « -1 UNION SELECT ... » ou un nombre négatif échoue à FILTER_VALIDATE_INT / >= 1 et affiche simplement « Catégorie invalide. » sans exécuter de requête SQL."
+            ],
+            [
+                'title' => '2) Paramètre typé PDO::PARAM_INT',
+                'code' => "\$stmt = \$pdo->prepare(\"SELECT id, name, price FROM products WHERE category_id = :category\");\n\$stmt->bindValue(':category', \$category, PDO::PARAM_INT);",
+                'detail' => "• On supprime \$pdo->query(\"SELECT ... WHERE category_id = \$category\").\n• Le moteur SQL n'accepte qu'une valeur scalaire liée à :category : impossible d'injecter un mot-clé UNION pour lire la table users ou information_schema."
+            ],
+        ], JSON_UNESCAPED_UNICODE);
+        ?>
+        <div class="explain-actions">
+            <button class="explain-button sec" type="button"
+                    data-explain-mode="sec"
+                    data-explain-title="Explication — Protection contre UNION"
+                    data-explain-heading="Ce qui a été résolu et modifié"
+                    data-explain-summary="Problème résolu :&#10;L'extraction de tables arbitraires (users, information_schema) via UNION SELECT est bloquée.&#10;&#10;Modifications appliquées dans products_secure.php :&#10;Filtrage strict de category_id comme entier positif + exécution via requête préparée PDO typée (PDO::PARAM_INT)."
+                    data-explain-items="<?= htmlspecialchars($explainItems, ENT_QUOTES, 'UTF-8') ?>">
+                Explication
+            </button>
         </div>
-        <?php Layout::renderFooter(false); ?>
+        <?php Layout::renderFooter(true); ?>
 
