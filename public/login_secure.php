@@ -1,5 +1,6 @@
 ﻿<?php
 require_once __DIR__ . '/../src/Database.php';
+require_once __DIR__ . '/../src/SecurityTests.php';
 $pdo = Database::getConnection();
 
 $pdo->exec("
@@ -48,6 +49,10 @@ Layout::renderHeader("Activité 04 — Authentification", "Authentification séc
             <input type="password" id="password" name="password" required>
             <button type="submit">Se connecter</button>
         </form>
+        <?php SecurityTests::renderButton('Test — Authentification sécurisée', '#username', 'Essayez ces tentatives de contournement. Le champ mot de passe est également rempli; envoyez le formulaire pour vérifier le résultat.', [
+            ['title' => 'Contourner le mot de passe avec un commentaire', 'payload' => "admin' #", 'fields' => ['username' => "admin' #", 'password' => 'test'], 'expected' => 'La connexion échoue avec « Identifiants incorrects »; le commentaire est traité comme du texte.'],
+            ['title' => 'Rendre la condition toujours vraie', 'payload' => "' OR '1'='1' -- -", 'fields' => ['username' => "' OR '1'='1' -- -", 'password' => 'test'], 'expected' => 'La connexion échoue; aucun compte ne doit être retourné par le payload.'],
+        ]); ?>
         <h3>Requête préparée</h3>
         <pre>SELECT id, username, password FROM users_secure WHERE username = :username</pre>
         <?php if ($message !== ''): ?>

@@ -83,16 +83,24 @@ document.addEventListener("DOMContentLoaded", () => {
             : document.querySelector("main form input[type='text'], main form input:not([type='hidden']), main form textarea");
 
         if (input) {
+            if (input instanceof HTMLSelectElement && !Array.from(input.options).some((option) => option.value === item.value)) {
+                input.add(new Option(item.label || "Payload de test", item.value, true, true));
+            }
             input.value = item.value;
             input.dispatchEvent(new Event("input", { bubbles: true }));
+            input.dispatchEvent(new Event("change", { bubbles: true }));
         }
 
         if (item.extra && typeof item.extra === "object") {
             Object.entries(item.extra).forEach(([sel, val]) => {
                 const extraInput = document.querySelector(sel);
-                if (extraInput && extraInput.value === "") {
+                if (extraInput) {
+                    if (extraInput instanceof HTMLSelectElement && !Array.from(extraInput.options).some((option) => option.value === val)) {
+                        extraInput.add(new Option(String(val), val, true, true));
+                    }
                     extraInput.value = val;
                     extraInput.dispatchEvent(new Event("input", { bubbles: true }));
+                    extraInput.dispatchEvent(new Event("change", { bubbles: true }));
                 }
             });
         }

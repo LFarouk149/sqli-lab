@@ -1,5 +1,6 @@
 ﻿<?php
 require_once __DIR__ . '/../src/Database.php';
+require_once __DIR__ . '/../src/SecurityTests.php';
 $pdo = Database::getConnection();
 
 $name = $_GET['name'] ?? '';
@@ -28,6 +29,10 @@ Layout::renderHeader("Activité 08 — Blind Temporelle", "Mesure du temps d'ex�
             <input type="text" id="name" name="name" value="<?= htmlspecialchars($name) ?>" placeholder="Exemple : Clavier">
             <button type="submit">Rechercher</button>
         </form>
+        <?php SecurityTests::renderButton('Test — Blind temporelle', '#name', 'Essayez ces payloads puis comparez le temps de réponse. Le SQL ne doit exécuter aucun délai injecté.', [
+            ['title' => 'Essayer une pause SQL de 2 secondes', 'payload' => "Clavier' AND SLEEP(2) -- -", 'fields' => ['name' => "Clavier' AND SLEEP(2) -- -"], 'expected' => 'La recherche reste une recherche littérale; SLEEP(2) ne doit pas être exécuté.'],
+            ['title' => 'Conditionner la pause au mot de passe admin', 'payload' => "Clavier' AND IF(SUBSTRING((SELECT password FROM users WHERE username='admin'),1,1)='a',SLEEP(2),0) -- -", 'fields' => ['name' => "Clavier' AND IF(SUBSTRING((SELECT password FROM users WHERE username='admin'),1,1)='a',SLEEP(2),0) -- -"], 'expected' => 'Aucun délai SQL lié au contenu de users ne doit être observable.'],
+        ]); ?>
         <h3>Requête préparée</h3>
         <pre>SELECT id FROM products WHERE name = :name</pre>
         <?php if ($elapsed !== null): ?>

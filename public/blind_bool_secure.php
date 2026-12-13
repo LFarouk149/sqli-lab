@@ -1,5 +1,6 @@
 ﻿<?php
 require_once __DIR__ . '/../src/Database.php';
+require_once __DIR__ . '/../src/SecurityTests.php';
 $pdo = Database::getConnection();
 
 $name = $_GET['name'] ?? '';
@@ -20,6 +21,10 @@ Layout::renderHeader("Activité 07 — Blind Booléenne", "Vérification d'exist
             <input type="text" id="name" name="name" value="<?= htmlspecialchars($name) ?>" placeholder="Exemple : Clavier">
             <button type="submit">Rechercher</button>
         </form>
+        <?php SecurityTests::renderButton('Test — Blind booléenne', '#name', 'Comparez une condition vraie et une condition fausse. Les deux doivent produire la même réponse.', [
+            ['title' => 'Tester une condition vraie', 'payload' => "Clavier' AND 1=1 -- -", 'fields' => ['name' => "Clavier' AND 1=1 -- -"], 'expected' => '« Produit introuvable » : la condition SQL ne doit pas être évaluée.'],
+            ['title' => 'Comparer avec une condition fausse', 'payload' => "Clavier' AND 1=2 -- -", 'fields' => ['name' => "Clavier' AND 1=2 -- -"], 'expected' => 'Même résultat (« Produit introuvable »); la différence vrai/faux ne révèle rien.'],
+        ]); ?>
         <h3>Requête préparée</h3>
         <pre>SELECT id FROM products WHERE name = :name</pre>
         <?php if ($found !== null): ?>

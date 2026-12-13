@@ -2,8 +2,8 @@
 require_once __DIR__ . '/../src/Database.php';
 $pdo = Database::getConnection();
 
-$category = $_GET['category_id'] ?? '1';$products = [];
-$error = '';$sql = "SELECT id, name, price FROM products WHERE category_id = $category";
+$productId = $_GET['product_id'] ?? '1';$products = [];
+$error = '';$sql = "SELECT id, name, price FROM products WHERE id = $productId";
 
 try {
     $products = $pdo->query($sql)->fetchAll();
@@ -11,7 +11,7 @@ try {
     $error =$e->getMessage();
 }
 require_once __DIR__ . '/../src/Layout.php';
-Layout::renderHeader("Activité 05 — Injection UNION", "Filtrage des produits par catégorie", "vuln", "GET ?category_id=", "products_secure.php");
+Layout::renderHeader("Activité 05 — Injection UNION", "Recherche d’un produit par son identifiant", "vuln", "GET ?product_id=", "products_secure.php");
 ?>
 <section class="card vuln-card">
         <h2>Recherche de produits — Version vulnérable</h2>
@@ -26,7 +26,7 @@ Layout::renderHeader("Activité 05 — Injection UNION", "Filtrage des produits 
             [
                 'title' => '1) Tester le nombre de colonnes avec une ligne fictive',
                 'code' => "-1 UNION SELECT 101, 'Produit fictif', 99.99",
-                'detail' => "• « -1 » garantit que category_id = -1 ne renvoie aucun vrai produit.\n• « UNION SELECT » exige exactement le même nombre de colonnes que la requête initiale (3 : id, name, price).\n• On injecte 3 valeurs littérales (101, 'Produit fictif', 99.99) pour vérifier quelles colonnes s'affichent à l'écran."
+                'detail' => "• « -1 » garantit que id = -1 ne renvoie aucun vrai produit.\n• « UNION SELECT » exige exactement le même nombre de colonnes que la requête initiale (3 : id, name, price).\n• On injecte 3 valeurs littérales (101, 'Produit fictif', 99.99) pour vérifier quelles colonnes s'affichent à l'écran."
             ],
             [
                 'title' => '2) Extraire la colonne username de users',
@@ -47,14 +47,15 @@ Layout::renderHeader("Activité 05 — Injection UNION", "Filtrage des produits 
         ?>
         <button class="hint-button" type="button"
                 data-hint-title="Indice — Injection UNION (3 colonnes)"
-                data-hint-target="#category_id"
+                data-hint-target="#product_id"
                 data-hint="Le SELECT original retourne 3 colonnes (id, name, price). Essayez : -1 UNION SELECT 101, 'Produit fictif', 99.99 ou -1 UNION SELECT id, username, 0 FROM users"
                 data-hint-payloads="<?= htmlspecialchars($hintPayloads, ENT_QUOTES, 'UTF-8') ?>">
             Indice
         </button>
         <form method="GET">
-            <label for="category_id">Identifiant de catégorie</label>
-            <input type="text" id="category_id" name="category_id" value="<?= htmlspecialchars($category) ?>">
+            <label for="product_id">ID du produit</label>
+            <input type="text" id="product_id" name="product_id" value="<?= htmlspecialchars($productId) ?>">
+            <p class="field-note">L’ID saisi correspond directement à l’ID du produit : 1 = Clavier, 2 = Souris, 3 = Écran.</p>
             <button type="submit">Rechercher</button>
         </form>
         <h3>Requête SQL exécutée</h3>
@@ -66,7 +67,7 @@ Layout::renderHeader("Activité 05 — Injection UNION", "Filtrage des produits 
         <?php foreach ($products as$product): ?>
             <div class="product-result">
                 <h3><?= htmlspecialchars($product['name']) ?></h3>
-                <p>Identifiant : <?= htmlspecialchars((string)$product['id']) ?></p>
+                <p>ID produit : <?= htmlspecialchars((string)$product['id']) ?></p>
                 <p>Prix : <?= htmlspecialchars((string)$product['price']) ?> DA</p>
             </div>
         <?php endforeach; ?>
@@ -74,7 +75,7 @@ Layout::renderHeader("Activité 05 — Injection UNION", "Filtrage des produits 
             <button class="explain-button" type="button"
                     data-explain-title="Explication — Injection UNION"
                     data-explain-heading="Analyse de la faille et des payloads"
-                    data-explain-summary="Pourquoi c'est vulnérable :&#10;La variable $_GET['category_id'] est insérée sans filtrage dans :&#10;SELECT id, name, price FROM products WHERE category_id = $category&#10;Comme la requête affiche directement les lignes retournées et ne bloque pas les mots-clés SQL, l'opérateur UNION SELECT permet de greffer les résultats d'autres tables (comme users ou information_schema)."
+                    data-explain-summary="Pourquoi c'est vulnérable :&#10;La variable $_GET['product_id'] est insérée sans filtrage dans :&#10;SELECT id, name, price FROM products WHERE id = $productId&#10;Comme la requête affiche directement les lignes retournées et ne bloque pas les mots-clés SQL, l'opérateur UNION SELECT permet de greffer les résultats d'autres tables (comme users ou information_schema)."
                     data-explain-items="<?= htmlspecialchars($explainItems, ENT_QUOTES, 'UTF-8') ?>">
                 Explication
             </button>

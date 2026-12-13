@@ -1,5 +1,6 @@
 ﻿<?php
 require_once __DIR__ . '/../src/Database.php';
+require_once __DIR__ . '/../src/SecurityTests.php';
 $pdo = Database::getConnection();
 
 $allowed = ['name' => 'name', 'price' => 'price', 'id' => 'id'];
@@ -32,6 +33,10 @@ Layout::renderHeader("Activité 09 — Injection ORDER BY", "Tri sécurisé par 
             </select>
             <button type="submit">Trier</button>
         </form>
+        <?php SecurityTests::renderButton('Test — ORDER BY', '#sort', 'Ces valeurs tentent d’injecter une expression ou un délai dans le tri. Remplissez le champ puis envoyez le formulaire.', [
+            ['title' => 'Injecter une condition dans la colonne de tri', 'payload' => '(SELECT CASE WHEN (1=1) THEN price ELSE name END)', 'fields' => ['sort' => '(SELECT CASE WHEN (1=1) THEN price ELSE name END)'], 'expected' => 'La colonne inconnue retombe sur « name »; la condition SQL ne change pas le tri.'],
+            ['title' => 'Tenter un délai dans le sens du tri', 'payload' => 'DESC, SLEEP(2)', 'fields' => ['sort' => 'name', 'direction' => 'DESC, SLEEP(2)'], 'expected' => 'La direction invalide retombe sur ASC; SLEEP(2) ne doit pas être exécuté.'],
+        ]); ?>
         <h3>Requête SQL construite via liste blanche</h3>
         <pre><?= htmlspecialchars($sql) ?></pre>
         <table>

@@ -1,5 +1,6 @@
 ﻿<?php
 require_once __DIR__ . '/../src/Database.php';
+require_once __DIR__ . '/../src/SecurityTests.php';
 $pdo = Database::getConnection();
 
 $search = $_GET['name'] ?? '';
@@ -26,6 +27,10 @@ Layout::renderHeader("Activité 06 — Erreurs SQL", "Recherche de produits par 
             <input type="text" id="name" name="name" value="<?= htmlspecialchars($search) ?>" placeholder="Exemple : Clavier">
             <button type="submit">Rechercher</button>
         </form>
+        <?php SecurityTests::renderButton('Test — Erreurs SQL', '#name', 'Essayez de provoquer une erreur ou d’extraire des informations. Remplissez le champ puis envoyez le formulaire.', [
+            ['title' => 'Déclencher une erreur SQL avec une apostrophe', 'payload' => "'", 'fields' => ['name' => "'"], 'expected' => 'La requête préparée renvoie simplement « Aucun produit trouvé »; aucune erreur SQL brute ne doit être affichée.'],
+            ['title' => 'Tenter une extraction par erreur', 'payload' => "Clavier' AND EXTRACTVALUE(1, CONCAT(0x7e, VERSION())) -- -", 'fields' => ['name' => "Clavier' AND EXTRACTVALUE(1, CONCAT(0x7e, VERSION())) -- -"], 'expected' => 'Le payload est recherché comme un nom littéral; aucune version SQL ni erreur technique ne doit apparaître.'],
+        ]); ?>
         <h3>Requête préparée</h3>
         <pre>SELECT id, name, price FROM products WHERE name = :name</pre>
         <?php if ($message !== ''): ?>

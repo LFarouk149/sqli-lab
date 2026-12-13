@@ -67,7 +67,7 @@ class Layout {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="SUEgRG9uZQ==">
     <title><?= htmlspecialchars($title) ?> | sqli-lab</title>
-    <link rel="stylesheet" href="css/style.css?v=16">
+    <link rel="stylesheet" href="css/style.css?v=18">
 </head>
 <body class="<?= $current === 'index.php' ? 'home-page' : '' ?>">
 <header class="navbar">
@@ -194,11 +194,11 @@ class Layout {
         ?>
 </main>
 <script src="js/transitions.js?v=2"></script>
-<script src="js/i18n.js?v=2"></script>
+<script src="js/i18n.js?v=5"></script>
 <script src="js/mega-menu.js"></script>
 <script src="js/settings.js?v=2"></script>
 <?php if ($withHints): ?>
-    <script src="js/hints.js?v=3"></script>
+    <script src="js/hints.js?v=4"></script>
 <?php endif; ?>
 </body>
 </html>

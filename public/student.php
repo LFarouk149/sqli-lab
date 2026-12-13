@@ -1,5 +1,6 @@
 ﻿<?php
 require_once __DIR__ . '/../src/Database.php';
+require_once __DIR__ . '/../src/SecurityTests.php';
 $pdo = Database::getConnection();
 
 $rawId = $_GET['id'] ?? '';
@@ -29,6 +30,10 @@ Layout::renderHeader("Activité 03 — SQLi numérique", "Recherche d'un étudia
             <input type="text" id="id" name="id" value="<?= htmlspecialchars($rawId) ?>" placeholder="Exemple : 1">
             <button type="submit">Rechercher</button>
         </form>
+        <?php SecurityTests::renderButton('Test — Injection numérique', '#id', 'Ces exemples vérifient si une entrée peut modifier la requête ou extraire des données. Remplissez le champ puis envoyez le formulaire.', [
+            ['title' => 'Élargir la recherche avec OR', 'payload' => '1 OR 1=1', 'fields' => ['id' => '1 OR 1=1'], 'expected' => 'Le texte est rejeté comme identifiant invalide; aucun étudiant supplémentaire ne doit apparaître.'],
+            ['title' => 'Tenter une injection UNION', 'payload' => "-1 UNION SELECT 1, 'Test', 'test@example.test', 'Test'", 'fields' => ['id' => "-1 UNION SELECT 1, 'Test', 'test@example.test', 'Test'"], 'expected' => 'La validation refuse la valeur avant la requête SQL.'],
+        ]); ?>
         <h3>Requête préparée</h3>
         <pre>SELECT * FROM students WHERE id = :id</pre>
         <?php if ($error !== ''): ?>
