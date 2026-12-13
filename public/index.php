@@ -178,6 +178,6 @@ $featuredActivities = array_slice($featuredActivities, 0, 3);
     </div>
 </section>
 
-<script src="js/activity-carousel.js?v=1"></script>
+<script src="js/activity-carousel.js?v=2"></script>
 <script src="js/scroll-reveal.js?v=1"></script>
 <?php Layout::renderFooter(); ?>

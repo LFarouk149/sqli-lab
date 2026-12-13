@@ -31,9 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const startTimer = () => {
         window.clearInterval(timer);
-        if (!reducedMotion && document.visibilityState === "visible") {
-            timer = window.setInterval(() => goTo(currentIndex + 1), 7000);
-        }
+        timer = window.setInterval(() => goTo(currentIndex + 1), 4000);
     };
 
     previous?.addEventListener("click", () => { goTo(currentIndex - 1); startTimer(); });
@@ -44,15 +42,6 @@ document.addEventListener("DOMContentLoaded", () => {
         const nearestIndex = Math.min(slides.length - 1, Math.round(track.scrollLeft / track.clientWidth));
         updateControls(nearestIndex);
     }, { passive: true });
-
-    const showcase = track.closest("[data-carousel]");
-    showcase?.addEventListener("mouseenter", () => window.clearInterval(timer));
-    showcase?.addEventListener("mouseleave", startTimer);
-    showcase?.addEventListener("focusin", () => window.clearInterval(timer));
-    showcase?.addEventListener("focusout", event => {
-        if (!showcase.contains(event.relatedTarget)) startTimer();
-    });
-    document.addEventListener("visibilitychange", startTimer);
 
     updateControls(0);
     startTimer();
