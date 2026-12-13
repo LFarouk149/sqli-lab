@@ -1,6 +1,6 @@
 ﻿document.addEventListener('DOMContentLoaded', () => {
     // 1. Stagger entrance animation for grid cards or sections
-    const items = document.querySelectorAll('.lab-item, .card, .student-result, .product-result');
+    const items = document.querySelectorAll('.lab-item:not([data-reveal-item]), .card, .student-result, .product-result');
     items.forEach((el, i) => {
         el.style.opacity = '0';
         el.style.transform = 'translateY(12px)';
