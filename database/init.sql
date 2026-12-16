@@ -8,10 +8,16 @@ CREATE TABLE IF NOT EXISTS students (
     department VARCHAR(100) NOT NULL
 );
 
-INSERT INTO students (name, email, department) VALUES
-('Ahmed Benali', 'ahmed@example.test', 'Cybersecurity'),
-('Sara Mansouri', 'sara@example.test', 'Software Engineering'),
-('Yacine Bouziane', 'yacine@example.test', 'Cybersecurity');
+INSERT INTO students (name, email, department)
+SELECT seed.name, seed.email, seed.department
+FROM (
+    SELECT 'Ahmed Benali' AS name, 'ahmed@example.test' AS email, 'Cybersecurity' AS department
+    UNION ALL SELECT 'Sara Mansouri', 'sara@example.test', 'Software Engineering'
+    UNION ALL SELECT 'Yacine Bouziane', 'yacine@example.test', 'Cybersecurity'
+) AS seed
+WHERE NOT EXISTS (
+    SELECT 1 FROM students WHERE students.email = seed.email
+);
 
 CREATE TABLE IF NOT EXISTS users (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -20,8 +26,8 @@ CREATE TABLE IF NOT EXISTS users (
 );
 
 INSERT IGNORE INTO users (username, password) VALUES
-('admin', 'admin123'),
-('student', 'student123');
+('farouk', 'farouk');
+
 
 CREATE TABLE IF NOT EXISTS products (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -30,10 +36,19 @@ CREATE TABLE IF NOT EXISTS products (
     category_id INT NOT NULL
 );
 
-INSERT INTO products (name, price, category_id) VALUES
-('Clavier', 2500.00, 1),
-('Souris', 1200.00, 1),
-('Ecran', 35000.00, 2);
+INSERT INTO products (name, price, category_id)
+SELECT seed.name, seed.price, seed.category_id
+FROM (
+    SELECT 'Clavier' AS name, 2500.00 AS price, 1 AS category_id
+    UNION ALL SELECT 'Souris', 1200.00, 1
+    UNION ALL SELECT 'Ecran', 35000.00, 2
+) AS seed
+WHERE NOT EXISTS (
+    SELECT 1 FROM products
+    WHERE products.name = seed.name
+      AND products.price = seed.price
+      AND products.category_id = seed.category_id
+);
 
 CREATE USER IF NOT EXISTS 'sqli_user'@'%' IDENTIFIED BY 'sqli_pass';
 GRANT SELECT, INSERT, CREATE ON sqli_lab.* TO 'sqli_user'@'%';

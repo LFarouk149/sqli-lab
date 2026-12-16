@@ -9,7 +9,7 @@ $error = '';
 
 if (isset($_GET['id']) && $id !== '') {
     try {
-        $sql = "SELECT * FROM students WHERE id = $id";
+        $sql = "SELECT DISTINCT * FROM students WHERE id = $id";
         $students = $pdo->query($sql)->fetchAll();
     } catch (PDOException $e) {
         $error = $e->getMessage();

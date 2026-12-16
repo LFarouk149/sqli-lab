@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 class Layout {
     public static function renderHeader(string $title, string $subtitle, string $mode = 'neutral', string $entryPoint = '', string $switchUrl = ''): void {
         $current = basename($_SERVER['PHP_SELF']);
@@ -67,7 +67,7 @@ class Layout {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="author" content="SUEgRG9uZQ==">
     <title><?= htmlspecialchars($title) ?> | sqli-lab</title>
-    <link rel="stylesheet" href="css/style.css?v=18">
+    <link rel="stylesheet" href="css/style.css?v=19">
 </head>
 <body class="<?= $current === 'index.php' ? 'home-page' : '' ?>">
 <header class="navbar">

@@ -14,7 +14,7 @@ if ($searched) {
         http_response_code(400);
         $error = 'Identifiant invalide : seul un entier positif est accepté.';
     } else {
-        $stmt = $pdo->prepare('SELECT * FROM students WHERE id = :id');
+        $stmt = $pdo->prepare('SELECT DISTINCT * FROM students WHERE id = :id');
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
         $students = $stmt->fetchAll();

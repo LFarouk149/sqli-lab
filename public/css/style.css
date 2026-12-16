@@ -393,6 +393,26 @@ body {
     margin: 20px 0 8px;
 }
 
+.brute-force-demo {
+    margin-top: 22px;
+    padding: 18px;
+    background: rgba(7, 11, 20, 0.48);
+    box-shadow: none;
+}
+.sec-card > .brute-force-demo { margin-top: 0; margin-bottom: 22px; }
+.vuln-card > .brute-force-demo { margin-top: 0; margin-bottom: 22px; }
+.brute-force-demo h3 { margin: 0 0 8px; }
+.brute-force-demo p { margin-bottom: 12px; color: var(--text-muted); font-size: 13px; }
+.brute-force-demo [data-demo-run] { margin: 0; }
+.demo-progress-row { display: flex; align-items: center; gap: 10px; margin: 10px 0 14px; color: var(--text-muted); font: 12px var(--mono); }
+.demo-progress-row progress { width: min(320px, 60%); height: 10px; accent-color: var(--cyan); }
+.demo-status { margin: 12px 0 0; font-weight: 700; }
+.demo-attempts { display: grid; gap: 5px; margin: 8px 0 0 20px; font: 12px/1.5 var(--mono); }
+.demo-attempt-failed { color: var(--text-muted); }
+.demo-attempt-success { color: #52c78b; }
+.demo-attempt-blocked { color: #f6b94a; }
+.demo-attempt-error { color: #fb7185; }
+
 /* Forms */
 form { max-width: 520px; margin: 14px 0; }
 label { display: block; font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }

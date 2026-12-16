@@ -26,6 +26,16 @@ Layout::renderHeader("Activité 04 — Authentification", "Contournement de form
 ?>
 <section class="card vuln-card">
         <h2>Connexion — Version vulnérable</h2>
+        <section class="card brute-force-demo" data-login-demo data-demo-user="farouk"
+                 data-demo-passwords='["123456","password","qwerty","farouk"]'>
+            <h3>Démo locale — essais de mots de passe</h3>
+            <p>Envoie ces quatre mots de passe de démonstration à ce formulaire local. Cette version ne limite pas les tentatives.</p>
+            <div class="demo-progress-row"><progress data-demo-progress max="4" value="0"></progress><span data-demo-count>0 / 4 essais</span></div>
+            <button type="button" data-demo-run>Lancer la démonstration</button>
+            <p class="demo-status" data-demo-status aria-live="polite">Prêt — la liste cible le compte de démonstration farouk.</p>
+            <ol class="demo-attempts" data-demo-results aria-live="polite"></ol>
+        </section>
+        <script src="js/login-bruteforce-demo.js?v=2"></script>
         <?php
         $hintPayloads = json_encode([
             ['label' => 'Contourner la connexion (premier compte : admin)', 'value' => "' OR '1'='1' -- -", 'extra' => ['#password' => '123']],

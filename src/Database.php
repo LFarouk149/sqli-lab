@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 class Database {
     public static function getConnection(): PDO {
         return new PDO(
